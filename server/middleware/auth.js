@@ -2,15 +2,19 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import User from '../models/User.js';
 
+function unauthorized(res) {
+  return res.status(401).set('WWW-Authenticate', 'Bearer').json({ error: 'Authentication required' });
+}
+
 export async function requireAuth(req, res, next) {
   const authHeader = req.headers.authorization;
   if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'Authentication required' });
+    return unauthorized(res);
   }
 
   const token = authHeader.slice(7).trim();
   if (!token) {
-    return res.status(401).json({ error: 'Authentication required' });
+    return unauthorized(res);
   }
 
   let payload;
@@ -19,15 +23,15 @@ export async function requireAuth(req, res, next) {
       algorithms: ['HS256'],
     });
   } catch (_err) {
-    return res.status(401).json({ error: 'Authentication required' });
+    return unauthorized(res);
   }
 
   if (!payload || typeof payload !== 'object' || typeof payload.sub !== 'string') {
-    return res.status(401).json({ error: 'Authentication required' });
+    return unauthorized(res);
   }
 
   if (!mongoose.Types.ObjectId.isValid(payload.sub)) {
-    return res.status(401).json({ error: 'Authentication required' });
+    return unauthorized(res);
   }
 
   let user;
@@ -38,7 +42,7 @@ export async function requireAuth(req, res, next) {
   }
 
   if (!user) {
-    return res.status(401).json({ error: 'Authentication required' });
+    return unauthorized(res);
   }
 
   req.user = user;
@@ -48,7 +52,7 @@ export async function requireAuth(req, res, next) {
 export function requireRole(...roles) {
   return (req, res, next) => {
     if (!req.user) {
-      return res.status(401).json({ error: 'Authentication required' });
+      return unauthorized(res);
     }
     if (!roles.includes(req.user.role)) {
       return res.status(403).json({ error: 'Forbidden: insufficient permissions' });

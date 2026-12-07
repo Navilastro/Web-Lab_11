@@ -98,7 +98,7 @@ app.post('/api/auth/login', async (req, res, next) => {
     const matches = await bcrypt.compare(password, hashToCompare);
 
     if (!user || !matches) {
-      return res.status(401).json({ error: 'Invalid email or password' });
+      return res.status(401).set('WWW-Authenticate', 'Bearer').json({ error: 'Invalid email or password' });
     }
 
     const token = jwt.sign(
