@@ -1,11 +1,29 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './AuthContext.jsx';
+import ProtectedRoute from './ProtectedRoute.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import BooksPage from './pages/BooksPage.jsx';
+
 function App() {
   return (
-    <main className="app">
-      <h1>Reading List</h1>
-      <p>Base client setup is ready.</p>
-    </main>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/books"
+            element={
+              <ProtectedRoute>
+                <BooksPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/" element={<Navigate to="/books" replace />} />
+          <Route path="*" element={<Navigate to="/books" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 
 export default App;
-
