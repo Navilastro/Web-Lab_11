@@ -385,9 +385,9 @@ app.delete('/api/books/:id', validateId, async (req, res, next) => {
   }
 });
 
-app.get('/api/stats', async (_req, res, next) => {
+app.get('/api/stats', async (req, res, next) => {
   try {
-    const books = await Book.find({});
+    const books = await Book.find({ owner: req.user._id });
     const byStatus = {
       'want-to-read': 0,
       reading: 0,
