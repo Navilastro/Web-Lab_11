@@ -19,18 +19,20 @@ function readStoredSession() {
   }
 }
 
+function initializeSession() {
+  const stored = readStoredSession();
+  setAuthToken(stored?.token || null);
+  return stored;
+}
+
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(() => readStoredSession());
+  const [session, setSession] = useState(initializeSession);
 
   const logout = useCallback(() => {
     localStorage.removeItem(SESSION_STORAGE_KEY);
     setAuthToken(null);
     setSession(null);
   }, []);
-
-  useEffect(() => {
-    setAuthToken(session?.token || null);
-  }, [session]);
 
   useEffect(() => {
     setUnauthorizedHandler(logout);
