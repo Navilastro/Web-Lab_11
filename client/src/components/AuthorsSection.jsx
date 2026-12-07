@@ -9,6 +9,7 @@ export default function AuthorsSection({ authors, isAdmin, onCreateAuthor, onUpd
 
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({ name: '', country: '', birthYear: '', bio: '' });
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState('');
 
@@ -36,6 +37,7 @@ export default function AuthorsSection({ authors, isAdmin, onCreateAuthor, onUpd
 
   function startEdit(author) {
     setError('');
+    setConfirmDeleteId(null);
     setEditingId(author.id);
     setEditForm({
       name: author.name || '',
@@ -60,6 +62,7 @@ export default function AuthorsSection({ authors, isAdmin, onCreateAuthor, onUpd
     } catch (err) {
       setError(err.message);
     } finally {
+      setConfirmDeleteId(null);
       setBusyId(null);
     }
   }
@@ -75,6 +78,7 @@ export default function AuthorsSection({ authors, isAdmin, onCreateAuthor, onUpd
     } catch (err) {
       setError(err.message);
     } finally {
+      setConfirmDeleteId(null);
       setBusyId(null);
     }
   }
@@ -208,14 +212,35 @@ export default function AuthorsSection({ authors, isAdmin, onCreateAuthor, onUpd
                   >
                     Edit
                   </button>
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    disabled={isBusy}
-                    onClick={() => handleDelete(author.id)}
-                  >
-                    Delete
-                  </button>
+                  {confirmDeleteId === author.id ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        disabled={isBusy}
+                        onClick={() => handleDelete(author.id)}
+                      >
+                        Confirm delete
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        disabled={isBusy}
+                        onClick={() => setConfirmDeleteId(null)}
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      disabled={isBusy}
+                      onClick={() => setConfirmDeleteId(author.id)}
+                    >
+                      Delete
+                    </button>
+                  )}
                 </div>
               )}
             </li>

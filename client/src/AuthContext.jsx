@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { login as apiLogin, register as apiRegister } from './api/auth.js';
+import { getMe, login as apiLogin, register as apiRegister } from './api/auth.js';
 import { setAuthToken, setUnauthorizedHandler } from './api/request.js';
 
 const SESSION_STORAGE_KEY = 'reading_list_session';
@@ -38,6 +38,28 @@ export function AuthProvider({ children }) {
     setUnauthorizedHandler(logout);
     return () => setUnauthorizedHandler(null);
   }, [logout]);
+
+  useEffect(() => {
+    if (!session?.token) return;
+    let active = true;
+    const activeToken = session.token;
+
+    getMe()
+      .then((freshUser) => {
+        if (!active || !freshUser) return;
+        setSession((prev) => {
+          if (!prev || prev.token !== activeToken) return prev;
+          const nextSession = { token: prev.token, user: freshUser };
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(nextSession));
+          return nextSession;
+        });
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [session?.token]);
 
   const login = useCallback(async (email, password) => {
     const data = await apiLogin(email, password);

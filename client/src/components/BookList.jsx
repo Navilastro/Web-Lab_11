@@ -1,4 +1,8 @@
+import { useState } from 'react';
+
 export default function BookList({ books, busyBookId, onEdit, onStatusChange, onDelete }) {
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+
   if (books.length === 0) {
     return (
       <section className="panel">
@@ -14,6 +18,7 @@ export default function BookList({ books, busyBookId, onEdit, onStatusChange, on
       <ul className="book-list">
         {books.map((book) => {
           const isBusy = busyBookId === book.id;
+          const isConfirming = confirmDeleteId === book.id;
           return (
             <li key={book.id} className="book-card">
               <div className="book-card-header">
@@ -57,12 +62,49 @@ export default function BookList({ books, busyBookId, onEdit, onStatusChange, on
                 </label>
 
                 <div className="button-row">
-                  <button type="button" className="btn btn-secondary" disabled={isBusy} onClick={() => onEdit(book)}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={isBusy}
+                    onClick={() => {
+                      setConfirmDeleteId(null);
+                      onEdit(book);
+                    }}
+                  >
                     Edit
                   </button>
-                  <button type="button" className="btn btn-danger" disabled={isBusy} onClick={() => onDelete(book.id)}>
-                    Delete
-                  </button>
+                  {isConfirming ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        disabled={isBusy}
+                        onClick={() => {
+                          setConfirmDeleteId(null);
+                          onDelete(book.id);
+                        }}
+                      >
+                        Confirm delete
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        disabled={isBusy}
+                        onClick={() => setConfirmDeleteId(null)}
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      disabled={isBusy}
+                      onClick={() => setConfirmDeleteId(book.id)}
+                    >
+                      Delete
+                    </button>
+                  )}
                 </div>
               </div>
             </li>

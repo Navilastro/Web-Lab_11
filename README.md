@@ -94,11 +94,11 @@ Open `http://localhost:5173` in your browser.
 - `server/.env.example` and `client/.env.example`: Placeholder environment variable files.
 - `client/src/api/request.js`: Shared Fetch wrapper that targets `VITE_API_URL`, attaches `Authorization: Bearer <token>`, and triggers the registered unauthorized handler if `401` is returned while a token was sent.
 - `client/src/api/auth.js`, `client/src/api/books.js`, `client/src/api/authors.js`: Dedicated API functions so React components never call `fetch` directly.
-- `client/src/AuthContext.jsx`: Provides `user`, `token`, `login`, `register`, and `logout`; keeps `{ token, user }` in `localStorage` and sets the token synchronously before the first request on reload.
+- `client/src/AuthContext.jsx`: Provides `user`, `token`, `login`, `register`, and `logout`; keeps `{ token, user }` in `localStorage`, sets the token synchronously before the first request on reload, and verifies the stored session with `GET /api/me` on load.
 - `client/src/ProtectedRoute.jsx`: Redirects visitors without a session to `/login` and sends them back to their original route after login.
-- `client/src/pages/LoginPage.jsx`: Sign in and registration screen with loading state and server error display.
-- `client/src/pages/BooksPage.jsx`: Main reading list page with stats, filters, book CRUD, and author management.
-- `client/src/components/`: `Header.jsx`, `StatsBar.jsx`, `BookForm.jsx`, `BookList.jsx`, and `AuthorsSection.jsx` (shows `Edit`/`Delete` author buttons only for `admin` and displays server error messages such as `403` or `409`).
+- `client/src/pages/LoginPage.jsx`: Sign in and registration screen with loading state, server error display, and redirect back to the full requested path (including query string) after login.
+- `client/src/pages/BooksPage.jsx`: Main reading list page with stats, filters (including a genre dropdown built from the user's stats), book CRUD, and author management.
+- `client/src/components/`: `Header.jsx`, `StatsBar.jsx`, `BookForm.jsx`, `BookList.jsx` (with inline delete confirmation), and `AuthorsSection.jsx` (shows `Edit`/`Delete` author buttons with inline delete confirmation only for `admin` and displays server error messages such as `403` or `409`).
 - `client/src/App.jsx`, `client/src/main.jsx`, `client/src/index.css`: Router setup, React entry point, and plain CSS styles.
 
 ## Middleware Order

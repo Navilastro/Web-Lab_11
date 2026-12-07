@@ -18,7 +18,8 @@ export default function LoginPage() {
     return <Navigate to="/books" replace />;
   }
 
-  const destination = location.state?.from?.pathname || '/books';
+  const from = location.state?.from;
+  const destination = from ? `${from.pathname}${from.search || ''}` : '/books';
 
   function switchMode(nextMode) {
     setMode(nextMode);

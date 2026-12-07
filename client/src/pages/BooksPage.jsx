@@ -140,6 +140,13 @@ export default function BooksPage() {
     setFilters({ search: '', status: '', genre: '', tag: '' });
   }
 
+  const statsGenres = Object.keys(stats?.byGenre || {});
+  const genreOptions = (
+    filters.genre && !statsGenres.includes(filters.genre)
+      ? [...statsGenres, filters.genre]
+      : statsGenres
+  ).sort((a, b) => a.localeCompare(b));
+
   return (
     <main className="app">
       <Header user={user} onLogout={logout} />
@@ -162,13 +169,14 @@ export default function BooksPage() {
           <option value="reading">reading</option>
           <option value="finished">finished</option>
         </select>
-        <input
-          type="text"
-          name="genre"
-          value={filters.genre}
-          onChange={handleFilterChange}
-          placeholder="Filter by genre"
-        />
+        <select name="genre" value={filters.genre} onChange={handleFilterChange}>
+          <option value="">All genres</option>
+          {genreOptions.map((genre) => (
+            <option key={genre} value={genre}>
+              {genre}
+            </option>
+          ))}
+        </select>
         <input
           type="text"
           name="tag"
